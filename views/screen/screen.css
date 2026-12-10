@@ -1,0 +1,63 @@
+:root {
+  color-scheme: light dark;
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+
+body {
+  margin: 0;
+  color: var(--astrbot-color-text, CanvasText);
+  background: var(--astrbot-color-background, Canvas);
+}
+
+main {
+  box-sizing: border-box;
+  max-width: 44rem;
+  margin: auto;
+  padding: clamp(1rem, 4vw, 2.5rem);
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.6rem;
+}
+
+form {
+  display: grid;
+  gap: .6rem;
+}
+
+label {
+  font-weight: 650;
+}
+
+textarea,
+button {
+  box-sizing: border-box;
+  font: inherit;
+  padding: .65rem .8rem;
+  border-radius: .45rem;
+  border: 1px solid var(--astrbot-color-border, GrayText);
+}
+
+textarea {
+  width: 100%;
+  max-width: 100%;
+  resize: vertical;
+  background: var(--astrbot-color-surface, Field);
+  color: var(--astrbot-color-text, FieldText);
+}
+
+button {
+  justify-self: start;
+  color: var(--astrbot-color-on-primary, ButtonText);
+  background: var(--astrbot-color-primary, ButtonFace);
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+#status {
+  font-weight: 600;
+}

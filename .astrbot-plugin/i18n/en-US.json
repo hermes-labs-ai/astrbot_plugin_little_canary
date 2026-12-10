@@ -1,0 +1,20 @@
+{
+  "metadata": {
+    "display_name": "Little Canary",
+    "short_desc": "Screen selected text for prompt-injection patterns.",
+    "desc": "Run Little Canary's local structural check on text you select. Reports a hold or no structural finding and states that behavioral coverage did not run. Operator advisory only. No chat interception or model calls."
+  },
+  "views": {
+    "screen": {
+      "title": "Screen text",
+      "help": "Paste up to 4,000 characters to check for known prompt-injection patterns. This advisory check runs outside chat and uses no model.",
+      "label": "Text to screen",
+      "submit": "Screen text",
+      "checking": "Screening…",
+      "hold": "Hold for review. The structural check found a pattern. Behavioral screening did not run.",
+      "no_finding": "No structural finding. Behavioral screening did not run.",
+      "unsupported": "Enter plain text of 1 to 4,000 characters.",
+      "unavailable": "Screening unavailable. No result was established."
+    }
+  }
+}

@@ -1,0 +1,22 @@
+name: astrbot_plugin_little_canary
+author: hermes-labs-ai
+version: "0.1.0"
+display_name: Little Canary
+short_desc: Screen selected text for prompt-injection patterns.
+desc: >
+  Run Little Canary's local structural check on text you select. Reports a hold
+  or no structural finding and states that behavioral coverage did not run.
+  Operator advisory only. No chat interception or model calls.
+repo: https://github.com/hermes-labs-ai/astrbot_plugin_little_canary
+category: utility
+tags:
+  - prompt-injection
+  - screening
+  - 提示注入
+astrbot_version: "==4.30.4"
+links:
+  homepage: https://littlecanary.ai
+views:
+  - name: screen
+    target: plugin_page
+    title: Screen text

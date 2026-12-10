@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Little Canary</title>
+    <link rel="stylesheet" href="./screen.css">
+    <script type="module" src="./screen.js"></script>
+  </head>
+  <body>
+    <main>
+      <h1 id="title">Screen text</h1>
+      <p id="help">Paste up to 4,000 characters to check for known prompt-injection patterns. This advisory check runs outside chat and uses no model.</p>
+      <form id="screen" method="post">
+        <label id="label" for="text">Text to screen</label>
+        <textarea id="text" rows="7" required autocomplete="off" spellcheck="false" aria-describedby="help"></textarea>
+        <button id="submit" type="submit" disabled>Screen text</button>
+      </form>
+      <p id="status" role="status" aria-live="polite"></p>
+    </main>
+  </body>
+</html>
