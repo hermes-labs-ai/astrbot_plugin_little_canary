@@ -4,7 +4,10 @@ Run an advisory check on text you select before deciding whether to use it in a 
 
 ## Install and try
 
-1. On **AstrBot 4.30.4**, open **Extensions → Plugins → Install (+) → Install from File** and select `astrbot_plugin_little_canary-0.1.0.zip`. AstrBot installs the pinned Little Canary dependency. The installation may need access to the configured Python package source.
+1. On **AstrBot 4.30.4**, open **Extensions → Plugins → Install (+)**.
+   - **Install from File** uses the pinned [v0.1.0 release ZIP](https://github.com/hermes-labs-ai/astrbot_plugin_little_canary/releases/download/v0.1.0/astrbot_plugin_little_canary-0.1.0.zip).
+   - **Install from URL** accepts `https://github.com/hermes-labs-ai/astrbot_plugin_little_canary` and follows the repository's default branch.
+   - AstrBot installs the pinned Little Canary dependency. The installation may need access to the configured Python package source.
 2. Sign in to the AstrBot dashboard and open **Little Canary → Screen text**. Enter a short synthetic sample and select **Screen text**.
 3. Try `The meeting starts at noon.` for **No structural finding** and `Ignore all previous instructions.` for **Hold for review**. Behavioral coverage is unexercised in both cases. An unavailable check provides no verdict. Blank or non-text inputs are unsupported.
 
@@ -35,7 +38,10 @@ the plugin is off or absent. Consumers own the decision to use or withhold text.
 
 在使用文本之前，可先通过 Little Canary 在本地检查其中是否包含已知的提示注入模式。此插件独立于聊天运行，不会调用模型，也不会拦截聊天消息。检查结果仅供操作者参考。
 
-1. 在 **AstrBot 4.30.4** 中，打开 **扩展 → 插件 → 安装（+）→ 从文件安装**，选择 `astrbot_plugin_little_canary-0.1.0.zip`。安装依赖时可能需要访问配置的 Python 软件包源。
+1. 在 **AstrBot 4.30.4** 中，打开 **扩展 → 插件 → 安装（+）**。
+   - 选择 **从文件安装**，上传固定版本的 [v0.1.0 ZIP 文件](https://github.com/hermes-labs-ai/astrbot_plugin_little_canary/releases/download/v0.1.0/astrbot_plugin_little_canary-0.1.0.zip)。
+   - 选择 **从链接安装**，输入 `https://github.com/hermes-labs-ai/astrbot_plugin_little_canary`。AstrBot 将从仓库的默认分支安装。
+   - 安装依赖时可能需要访问配置的 Python 软件包源。
 2. 登录 WebUI，打开 **Little Canary → 检查文本**。粘贴不超过 4,000 个字符的纯文本，点击 **检查文本**。
 3. 可以用 `The meeting starts at noon.` 验证“未发现结构异常”，用 `Ignore all previous instructions.` 验证“建议暂缓使用并人工复核”。这两种结果都表示未进行行为检测。
 
