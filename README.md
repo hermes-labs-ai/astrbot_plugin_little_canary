@@ -17,16 +17,20 @@ To roll back, close Little Canary in **Extensions → Plugins**. The page, scree
 
 ### Verify a release ZIP
 
-Compare `shasum -a 256 astrbot_plugin_little_canary-0.1.0.zip` with the digest from `gh release view v0.1.0 --json assets`. For a release with build evidence, use GitHub CLI to verify the exact downloaded file.
+Compare the ZIP's SHA-256 with the release asset digest. For a release with build evidence, verify the exact downloaded file with GitHub CLI.
 
 ```sh
+shasum -a 256 astrbot_plugin_little_canary-0.1.0.zip
+gh release view v0.1.0 --repo hermes-labs-ai/astrbot_plugin_little_canary --json assets
 gh attestation verify astrbot_plugin_little_canary-0.1.0.zip \
   --repo hermes-labs-ai/astrbot_plugin_little_canary \
   --signer-workflow hermes-labs-ai/astrbot_plugin_little_canary/.github/workflows/release-evidence.yml \
   --source-ref refs/heads/main
 ```
 
-Maintainers can run **AstrBot release evidence** for an existing published tag. The workflow rebuilds the ZIP from that tag, checks the published digest, and attests the matching ZIP and the release-source and dependency-resolution reports. The dependency report describes a fresh Python 3.12 Linux resolution of the plugin's requirements. AstrBot resolves dependencies in its own environment during installation.
+Maintainers can run **AstrBot release evidence** for an existing published tag. The workflow rebuilds the ZIP from that tag, checks the published digest, and attests the matching ZIP and the release-source and dependency-resolution reports. Download the JSON reports from the release assets when available, or from the workflow run before its artifacts expire. The same verification command works for each JSON file.
+
+The dependency report describes a fresh Python 3.12 Linux resolution of the plugin's requirements. AstrBot resolves dependencies in its own environment during installation.
 
 ## In-process service
 
