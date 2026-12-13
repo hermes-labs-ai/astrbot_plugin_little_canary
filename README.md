@@ -15,6 +15,19 @@ The screen accepts one plain-text string of up to 4,000 Unicode code points. The
 
 To roll back, close Little Canary in **Extensions → Plugins**. The page, screening route, and service stop accepting calls. Select **Delete** on the plugin card to remove its files. The plugin creates no persistent screening data. The Python dependency can be shared with other plugins.
 
+### Verify a release ZIP
+
+Compare `shasum -a 256 astrbot_plugin_little_canary-0.1.0.zip` with the digest from `gh release view v0.1.0 --json assets`. For a release with build evidence, use GitHub CLI to verify the exact downloaded file.
+
+```sh
+gh attestation verify astrbot_plugin_little_canary-0.1.0.zip \
+  --repo hermes-labs-ai/astrbot_plugin_little_canary \
+  --signer-workflow hermes-labs-ai/astrbot_plugin_little_canary/.github/workflows/release-evidence.yml \
+  --source-ref refs/heads/main
+```
+
+Maintainers can run **AstrBot release evidence** for an existing published tag. The workflow rebuilds the ZIP from that tag, checks the published digest, and attests the matching ZIP and the release-source and dependency-resolution reports. The dependency report describes a fresh Python 3.12 Linux resolution of the plugin's requirements. AstrBot resolves dependencies in its own environment during installation.
+
 ## In-process service
 
 An enabled plugin can explicitly request `screen-text` from
