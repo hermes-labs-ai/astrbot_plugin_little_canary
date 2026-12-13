@@ -1,0 +1,88 @@
+name: AstrBot release evidence
+
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published plugin version tag (vMAJOR.MINOR.PATCH)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12.13'
+      - name: Test the published ZIP reconstruction
+        run: python -m unittest discover -s tests
+      - name: Rebuild and verify published bytes
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          commit="$(git rev-parse --verify "refs/tags/$RELEASE_TAG^{commit}")"
+          git merge-base --is-ancestor "$commit" "$GITHUB_SHA"
+          version="${RELEASE_TAG#v}"
+          git show "$commit:metadata.yaml" | grep -Fx "version: \"$version\""
+          filename="astrbot_plugin_little_canary-$version.zip"
+          release="$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json assets,isDraft,tagName)"
+          digest="$(jq -er --arg tag "$RELEASE_TAG" --arg filename "$filename" '
+            select(.tagName == $tag and .isDraft == false)
+            | [.assets[] | select(.name == $filename and .state == "uploaded")]
+            | select(length == 1) | .[0].digest
+            | select(test("^sha256:[0-9a-f]{64}$"))
+          ' <<< "$release")"
+          mkdir evidence
+          python scripts/build_release.py "$commit" "evidence/$filename" --expected-sha256 "${digest#sha256:}"
+          git show "$commit:requirements.txt" > "$RUNNER_TEMP/plugin-requirements.txt"
+          jq -n --arg tag "$RELEASE_TAG" --arg commit "$commit" --arg asset "$filename" --arg sha256 "${digest#sha256:}" \
+            '{tag: $tag, commit: $commit, asset: $asset, sha256: $sha256}' > evidence/release-source.json
+      - name: Record the resolved plugin dependency wheels
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          python -m pip --isolated --disable-pip-version-check install --dry-run --ignore-installed \
+            --only-binary=:all: --index-url https://pypi.org/simple \
+            --report evidence/dependency-resolution.json -r "$RUNNER_TEMP/plugin-requirements.txt"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          name: release-evidence
+          path: evidence/
+          if-no-files-found: error
+
+  attest:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: release-evidence
+          path: evidence/
+      - name: Attest the ZIP and its evidence
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
+        with:
+          subject-path: |
+            evidence/*.zip
+            evidence/release-source.json
+            evidence/dependency-resolution.json
